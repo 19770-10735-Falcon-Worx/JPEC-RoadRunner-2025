@@ -8,6 +8,8 @@ import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDCoefficients;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
@@ -34,8 +36,9 @@ public class exampleDrive extends OpMode {
     private ThreeDeadWheelLocalizer m_localizer;
     private Transition m_transition;
     private Shooter m_shooter;
+    private Shooter m_shooter2;
     private Loader m_loader;
-    double  shooterPercent = 1400;
+    double  shooterPercent = 1400.0;
     FtcDashboard dash = FtcDashboard.getInstance();
     List<Action> runningActions = new ArrayList<>();
 
@@ -54,7 +57,9 @@ public class exampleDrive extends OpMode {
         m_localizer = (ThreeDeadWheelLocalizer) m_drivetrain.localizer;
         m_transition = new Transition(this.hardwareMap);
         m_shooter = new Shooter(this.hardwareMap);
+        m_shooter2 = new Shooter(this.hardwareMap);
         m_loader = new Loader(this.hardwareMap);
+        m_shooter2.setDirectionReverse();
     }
 
     @Override
@@ -74,19 +79,22 @@ public class exampleDrive extends OpMode {
         if (gamepad1.share) m_drivetrain.lazyImu.get().resetYaw();
         m_drivetrain.setDrivePowers(new PoseVelocity2d(input, gamepad1.right_stick_x));
 
-        /* Intake control */
+        /* Intake control
 
         if (gamepad2.y) board.setIntakePower(-1);
         else if (gamepad2.b) board.setIntakePower(1);
-        else board.setIntakePower(0);
+        else board.setIntakePower(0);/*
 
+         */
         // Shooter Control
         if (gamepad1.left_trigger > 0.25 && !LTPressed) shooterOn = !shooterOn;
 
         if (shooterOn) {
             m_shooter.setShooterSpeed(shooterPercent);
+            m_shooter2.setShooterSpeed(shooterPercent);
         } else {
             m_shooter.setShooterSpeed(0);
+            m_shooter2.setShooterSpeed(0);
         }
 
 
@@ -130,8 +138,8 @@ public class exampleDrive extends OpMode {
 //            runningActions.add(m_shooter.stopShooter());
 //        }
 
-        if (gamepad1.dpad_down && !downPressed) shooterPercent -= 50;
-        if (gamepad1.dpad_up && !upPressed) shooterPercent += 50;
+        if (gamepad1.dpad_down /*&& !downPressed*/) shooterPercent -= 100.0;
+        if (gamepad1.dpad_up /*&& !upPressed*/) shooterPercent += 100.0;
 
         /* Magazine control */
 
