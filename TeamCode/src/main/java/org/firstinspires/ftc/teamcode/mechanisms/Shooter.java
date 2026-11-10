@@ -4,7 +4,6 @@ import com.acmerobotics.roadrunner.InstantAction;
 import com.acmerobotics.roadrunner.SequentialAction;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDCoefficients;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
@@ -25,11 +24,6 @@ public class Shooter {
     public PIDFCoefficients getPIDValues() {
         return shooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
     }
-    
-    public void setDirectionReverse() {
-        shooter.setDirection(DcMotorSimple.Direction.REVERSE);
-    }
-
     public void setShooterSpeed(double speed) {
         shooter.setVelocity((speed / 60) * 28);
     }
