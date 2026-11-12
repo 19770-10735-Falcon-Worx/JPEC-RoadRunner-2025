@@ -8,16 +8,12 @@ import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.PIDCoefficients;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
-
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.MecanumDrive;
 import org.firstinspires.ftc.teamcode.ThreeDeadWheelLocalizer;
-import org.firstinspires.ftc.teamcode.mechanisms.FlowerSpintake;
 import org.firstinspires.ftc.teamcode.mechanisms.Loader;
-import org.firstinspires.ftc.teamcode.mechanisms.PIDConstants;
 import org.firstinspires.ftc.teamcode.mechanisms.ProgrammingBoard1;
-import org.firstinspires.ftc.teamcode.mechanisms.Shooter;
+import org.firstinspires.ftc.teamcode.mechanisms.Shooter2026;
 import org.firstinspires.ftc.teamcode.mechanisms.Transition;
 
 import java.util.ArrayList;
@@ -25,17 +21,16 @@ import java.util.List;
 
 @TeleOp
 public class exampleDrive extends OpMode {
-    double[] encoderPositions = {0.0, 0.3333, 0.6667};
     ProgrammingBoard1 board = new ProgrammingBoard1();
-    //FlowerSpintake flowerSpintake = new FlowerSpintake();
 
     boolean yPressed, aPressed, bPressed, shooterOn, downPressed, upPressed, RBPressed, LBPressed, xPressed, LTPressed, RTPressed;
     private MecanumDrive m_drivetrain;
     private ThreeDeadWheelLocalizer m_localizer;
     private Transition m_transition;
-    private Shooter m_shooter;
+    private Shooter2026 m_shooter;
     private Loader m_loader;
-    double  shooterPercent = 1400;
+    double  shooterRpm = 2900;
+    static final double REVERSE_RPM = -1200; // slow reverse to clear jams without a current spike
     FtcDashboard dash = FtcDashboard.getInstance();
     List<Action> runningActions = new ArrayList<>();
 
@@ -53,8 +48,8 @@ public class exampleDrive extends OpMode {
         m_drivetrain = new MecanumDrive(this.hardwareMap, new Pose2d(new Vector2d(0d, 0d), 0d));
         m_localizer = (ThreeDeadWheelLocalizer) m_drivetrain.localizer;
         m_transition = new Transition(this.hardwareMap);
-        m_shooter = new Shooter(this.hardwareMap);
         m_loader = new Loader(this.hardwareMap);
+        m_shooter = new Shooter2026(this.hardwareMap);
     }
 
     @Override
@@ -74,48 +69,46 @@ public class exampleDrive extends OpMode {
         if (gamepad1.share) m_drivetrain.lazyImu.get().resetYaw();
         m_drivetrain.setDrivePowers(new PoseVelocity2d(input, gamepad1.right_stick_x));
 
-        /* Intake control */
+        /* Intake control
 
         if (gamepad2.y) board.setIntakePower(-1);
         else if (gamepad2.b) board.setIntakePower(1);
-        else board.setIntakePower(0);
+        else board.setIntakePower(0); */
 
         // Shooter Control
         if (gamepad1.left_trigger > 0.25 && !LTPressed) shooterOn = !shooterOn;
 
-        if (shooterOn) {
-            m_shooter.setShooterSpeed(shooterPercent);
+        // One command per loop: reverse (held) overrides the on/off toggle.
+        if (gamepad1.left_bumper) {
+            m_shooter.setTargetRPM(REVERSE_RPM);    // eject / clear jam
+        } else if (shooterOn) {
+            m_shooter.setTargetRPM(shooterRpm);
         } else {
-            m_shooter.setShooterSpeed(0);
+
+            m_shooter.setTargetRPM(0.0);
         }
+        m_shooter.update();
 
-
-        if (gamepad1.right_trigger > 0.25) {
+/*        if (gamepad1.right_trigger > 0.25) {
             m_loader.setLoaderMotorPower(-0.5);
+        } else if (gamepad1.right_bumper) {
+            m_loader.setLoaderMotorPower(0.5);
         } else {
-            m_loader.setLoaderMotorPower(0);
+            m_loader.setLoaderMotorPower(0.0);
+        } */
+
+        // Loader: feed only when the flywheel is at speed. Reverse (unjam) is never blocked.
+        boolean feedRequested = gamepad1.right_trigger > 0.25;
+        boolean shooterReady = m_shooter.isReady();
+
+        if (feedRequested && shooterReady) {
+            m_loader.setLoaderMotorPower(-0.5);      // feed
+        } else if (gamepad1.right_bumper) {
+            m_loader.setLoaderMotorPower(0.5);       // reverse to clear a jam
+        } else {
+            m_loader.setLoaderMotorPower(0.0);
         }
 
-
-
-        // Spintake control
-/*
-        if(gamepad2.y){
-            flowerSpintake.setArmPosition(0.0);
-        }
-
-        if(gamepad2.b){
-            flowerSpintake.setArmPosition(1.0);
-        }
-
-        if(gamepad2.right_bumper){
-            flowerSpintake.spinner(-1.0);
-        }
-
-        if(gamepad2.left_bumper){
-            flowerSpintake.spinner(1.0);
-        }
-        */
         // TODO: Just like with a button, you can create a variable (shooterOnRan), and compare
         //  it to shooterOn; if shooterOn is true, but shooterOnRan isn't, run the loop.
         //  Make sure to update shooterOnRan to the same state as shooterOn in the 'Update Button Pressed' segment.
@@ -130,8 +123,8 @@ public class exampleDrive extends OpMode {
 //            runningActions.add(m_shooter.stopShooter());
 //        }
 
-        if (gamepad1.dpad_down && !downPressed) shooterPercent -= 50;
-        if (gamepad1.dpad_up && !upPressed) shooterPercent += 50;
+        if (gamepad1.dpad_down && !downPressed) shooterRpm -= 100;
+        if (gamepad1.dpad_up && !upPressed) shooterRpm += 100;
 
         /* Magazine control */
 
@@ -176,18 +169,16 @@ public class exampleDrive extends OpMode {
         /* Telemetry */
         dash.sendTelemetryPacket(packet); // Raw telemetry from command scheduling
         telemetry.addData("Rotation", Math.toDegrees(heading.heading.toDouble()));
-        telemetry.addData("Shooter Speed Percentage", shooterPercent);
-        telemetry.addData("Shooter Current RPM", m_shooter.getShooterSpeed());
+        telemetry.addData("Shooter TARGET RPM", shooterRpm);
+        telemetry.addData("Shooter ACTUAL RPM", m_shooter.getShooterRPM());
         telemetry.addData("Shooter On", shooterOn);
-        PIDFCoefficients newPID = new PIDFCoefficients(PIDConstants.P_VALUE, PIDConstants.I_VALUE, PIDConstants.D_VALUE, PIDConstants.F_VALUE);
-        m_shooter.setPIDF(newPID);
-        PIDFCoefficients currentPID = m_shooter.getPIDValues();
-        telemetry.addData("Current P", currentPID.p);
-        telemetry.addData("Current I", currentPID.i);
-        telemetry.addData("Current D", currentPID.d);
-        telemetry.addData("Current f", currentPID.f);
-        telemetry.addData("Version", "1.1");
+        telemetry.addData("backLeft Power", m_drivetrain.leftBack.getPower());
+        telemetry.addData("backLeft Current", m_drivetrain.leftBack.getCurrent(CurrentUnit.AMPS));
 
 
     }
+
+    // Only send PIDF to the hub when the Dashboard values change; writing every loop wastes bus time.
+
+
 }
