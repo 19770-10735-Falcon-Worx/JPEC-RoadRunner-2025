@@ -29,6 +29,8 @@
 
 package org.firstinspires.ftc.teamcode.opmode;
 
+import com.acmerobotics.roadrunner.Action;
+import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -40,6 +42,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
+import org.firstinspires.ftc.teamcode.MecanumDrive;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
@@ -73,7 +76,7 @@ import java.util.List;
 @Autonomous(name = "Auton 2026", group = "Concept")
 
 public class auton2026 extends LinearOpMode {
-    // public Pose2d startPose = new Pose2d(0, 0, Math.toRadians(0));
+    public Pose2d startPose = new Pose2d(0, 0, Math.toRadians(0));
     public Pose2d targetPose = new Pose2d(45, -0.2, Math.toRadians(0));
 
     private static final boolean USE_WEBCAM = true;  // true for webcam, false for phone camera
@@ -152,9 +155,10 @@ public class auton2026 extends LinearOpMode {
         telemetry.addData("DS preview on/off", "3 dots, Camera Stream");
         telemetry.addData(">", "Touch START to start OpMode");
         telemetry.update();
-
+        MecanumDrive drive = new MecanumDrive(hardwareMap, startPose);
         while (!opModeIsActive()){
             telemetryAprilTag();
+
         }
         waitForStart();
 
@@ -176,8 +180,14 @@ public class auton2026 extends LinearOpMode {
             sleep(20);
         }
 
+        Action traj = drive.actionBuilder(startPose)
+                .lineToX(45)
+                .build();
+        Actions.runBlocking(traj);
         // Save more CPU resources when camera is no longer needed.
         visionPortal.close();
+
+
 
     }   // end method runOpMode()
 
@@ -302,8 +312,9 @@ public class auton2026 extends LinearOpMode {
                 detection.robotPose.getOrientation().getPitch(AngleUnit.DEGREES),
                 detection.robotPose.getOrientation().getRoll(AngleUnit.DEGREES),
                 detection.robotPose.getOrientation().getYaw(AngleUnit.DEGREES)));
-        /*startPose = (detection.robotPose.getPosition().x, detection.robotPose.getPosition().y,
-                Math.toRadians(detection.robotPose.getOrientation().getYaw())); */
+        startPose = new Pose2d(detection.robotPose.getPosition().x,
+                detection.robotPose.getPosition().y,
+                Math.toRadians(detection.robotPose.getOrientation().getYaw()));
     }
     // end method telemetryAprilTag()
 
