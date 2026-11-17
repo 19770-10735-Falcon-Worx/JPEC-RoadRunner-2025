@@ -31,7 +31,7 @@ public class ProgrammingBoard1 {
         transitionMotor = hwMap.get(DcMotorEx.class, "transition");
         transitionMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        intake = hwMap.get(DcMotorEx.class, "intake");
+        intake = hwMap.get(DcMotorEx.class, "loader");
 
         intake.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
 /*

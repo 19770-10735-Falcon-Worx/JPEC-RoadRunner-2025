@@ -17,8 +17,8 @@ public class MoveForwardAuton extends LinearOpMode {
     double shooterRPM = 2100.0;
 
     public void init(HardwareMap hwMap){
-        m_shooter = new Shooter(this.hardwareMap, "shooter");
-        m_shooter2 = new Shooter(this.hardwareMap, "shooter2");
+//        m_shooter = new Shooter(this.hardwareMap, "shooter");
+//        m_shooter2 = new Shooter(this.hardwareMap, "shooter2");
         transition = hwMap.get(DcMotor.class, "transition");
         transition.setDirection(DcMotorSimple.Direction.REVERSE);
         loader = hwMap.get(DcMotor.class, "loader");
@@ -29,9 +29,9 @@ public class MoveForwardAuton extends LinearOpMode {
         rightBack = hwMap.get(DcMotor.class, "rightBack");
         rightFront.setDirection(DcMotorSimple.Direction.REVERSE);
         rightBack.setDirection(DcMotorSimple.Direction.REVERSE);
-        PIDFCoefficients newPID = new PIDFCoefficients(PIDConstants.P_VALUE, PIDConstants.I_VALUE, PIDConstants.D_VALUE, PIDConstants.F_VALUE);
-        m_shooter.setPIDF(newPID);
-        m_shooter2.setPIDF(newPID);
+//        PIDFCoefficients newPID = new PIDFCoefficients(PIDConstants.P_VALUE, PIDConstants.I_VALUE, PIDConstants.D_VALUE, PIDConstants.F_VALUE);
+//        m_shooter.setPIDF(newPID);
+//        m_shooter2.setPIDF(newPID);
     }
 
     @Override
