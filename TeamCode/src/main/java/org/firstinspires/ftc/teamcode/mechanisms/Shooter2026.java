@@ -36,11 +36,11 @@ public class Shooter2026 {
     public static double kV;
     public static double kP;
     public static double NOMINAL_VOLTAGE;   // voltage the gains were tuned at
-    private static final String ROBOT_A_SERIAL = "e8bea25dfbcc6647";
+    private static final String GOLD_SERIAL = "e8bea25dfbcc6647";
 
     // ---- Gains: paste final values from the tuning guide ----
     static {
-        if(ROBOT_A_SERIAL.equals(getHubSerial())){
+        if(GOLD_SERIAL.equals(getHubSerial())){
             kS = 0.38;
             kV = 0.000231;
             kP = 0.001;

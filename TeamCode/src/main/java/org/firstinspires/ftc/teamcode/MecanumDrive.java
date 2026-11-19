@@ -70,8 +70,8 @@ public final class MecanumDrive {
         public double trackWidthTicks = 5341.852687295781;
 
         // feedforward parameters (in tick units)
-        public double kV = 0.00036506037971142133;
-        public double kS = 2.3578352504299893;
+        public double kV = 0.00038275573707000646;
+        public double kS = 1.7606456895467946;
         public double kA = 0;
 
         // path profile parameters (in inches)
